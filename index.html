@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buat Kamu Sayang 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff6b9d;
+    --pinkd: #e8457a;
+    --pink2: #ff8fb1;
+    --pale: #fff5f8;
+    --pale2: #ffe8f0;
+    --red: #ff4d6d;
+    --purple: #bf8fff;
+    --purp2: #9b59b6;
+    --yellow: #ffd166;
+    --white: #ffffff;
+    --gray: #aaa;
+    --text: #444;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--pale);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== FLOATING PETALS ===== */
+  .petal { position:fixed; pointer-events:none; z-index:0; animation: floatUp linear infinite; opacity:0; font-size:1.2rem; }
+  @keyframes floatUp {
+    0%   { transform:translateY(105vh) rotate(0deg); opacity:0; }
+    8%   { opacity:.6; }
+    92%  { opacity:.4; }
+    100% { transform:translateY(-8vh) rotate(360deg); opacity:0; }
+  }
+
+  /* ===== GLOBAL ===== */
+  .page { display:none; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:2rem 1.2rem; position:relative; z-index:1; animation:fadeSlide .5s ease; }
+  .page.active { display:flex; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+
+  .card {
+    background: #fff;
+    border-radius: 2.2rem;
+    padding: 2.2rem 2rem;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: 0 12px 48px rgba(255,107,157,.18);
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+  .card::after { content:''; position:absolute; bottom:-40px; left:-40px; width:100px; height:100px; background:var(--pale2); border-radius:50%; opacity:.5; }
+
+  h1 { font-family:'Pacifico',cursive; color:var(--pink); font-size:2rem; line-height:1.35; margin-bottom:.7rem; }
+  h2 { font-family:'Pacifico',cursive; color:var(--pinkd); font-size:1.6rem; margin-bottom:.8rem; }
+  p { color:#888; font-size:1.05rem; line-height:1.75; margin-bottom:1.3rem; }
+  p strong { color:var(--pink); }
+
+  .emo { font-size:3.6rem; display:block; margin-bottom:.8rem; animation:emo-bounce .8s ease infinite alternate; }
+  @keyframes emo-bounce { from{transform:scale(1) rotate(-3deg)} to{transform:scale(1.15) rotate(3deg)} }
+
+  /* ===== BUTTONS ===== */
+  .btn { display:inline-block; padding:.8rem 2rem; border-radius:999px; font-family:'Nunito',sans-serif; font-size:1rem; font-weight:800; border:none; cursor:pointer; transition:transform .15s, box-shadow .15s; text-decoration:none; }
+  .btn:hover { transform:scale(1.07); }
+  .btn:active { transform:scale(.96); }
+  .btn-pink { background:linear-gradient(135deg,var(--pink),var(--red)); color:#fff; box-shadow:0 6px 20px rgba(255,77,109,.35); }
+  .btn-soft { background:var(--pale2); color:var(--pinkd); }
+  .btn-purple { background:linear-gradient(135deg,#c77dff,#9b59b6); color:#fff; box-shadow:0 6px 20px rgba(199,125,255,.3); }
+  .btn-yellow { background:var(--yellow); color:#7a5100; box-shadow:0 6px 18px rgba(255,209,102,.35); }
+  .btn-row { display:flex; gap:.8rem; flex-wrap:wrap; justify-content:center; }
+
+  /* ===== ALASAN CARDS (page 3) ===== */
+  .reasons-grid { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; margin:1rem 0; }
+  .reason-card {
+    background:var(--pale);
+    border:2px solid transparent;
+    border-radius:1.2rem;
+    padding:.9rem .7rem;
+    cursor:pointer;
+    transition:all .2s;
+    font-size:.95rem;
+    font-weight:700;
+    color:var(--text);
+    position:relative;
+    overflow:hidden;
+  }
+  .reason-card .ico { font-size:1.8rem; display:block; margin-bottom:.4rem; }
+  .reason-card:hover { border-color:var(--pink2); background:#fff8fb; transform:scale(1.04); }
+  .reason-card.picked { border-color:var(--pink); background:#fff0f5; color:var(--pinkd); }
+  .reason-card.picked::after { content:'✓'; position:absolute; top:6px; right:10px; color:var(--pink); font-size:.9rem; font-weight:900; }
+  #pick-msg { font-size:.9rem; color:var(--gray); margin:0; min-height:1.4rem; transition:color .3s; }
+
+  /* ===== RATING STARS (page 4) ===== */
+  .stars { display:flex; justify-content:center; gap:.4rem; margin:.5rem 0 1.2rem; }
+  .star { font-size:2.4rem; cursor:pointer; filter:grayscale(1) opacity(.4); transition:filter .2s, transform .2s; }
+  .star.on { filter:none; transform:scale(1.15); animation:starPop .25s ease; }
+  @keyframes starPop { 0%{transform:scale(.7)} 60%{transform:scale(1.3)} 100%{transform:scale(1.15)} }
+  #star-msg { font-size:1.05rem; font-weight:800; color:var(--pink); min-height:1.5rem; }
+
+  /* ===== LOVE NOTES (page 5) ===== */
+  .note-box {
+    background:linear-gradient(135deg,#fff5f8,#ffe8f1);
+    border:2px dashed var(--pink2);
+    border-radius:1.4rem;
+    padding:1.4rem 1.2rem;
+    text-align:left;
+    font-size:1rem;
+    color:#666;
+    line-height:1.9;
+    position:relative;
+  }
+  .note-box::before { content:'💌'; position:absolute; top:-16px; left:50%; transform:translateX(-50%); font-size:1.8rem; }
+
+  /* ===== FINAL ===== */
+  #final-page {
+    background:linear-gradient(135deg,#ffe0ec,#fff5f0,#f0e0ff);
+    background-size:400% 400%;
+    animation:gradShift 5s ease infinite, fadeSlide .5s ease;
+  }
+  @keyframes gradShift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+  /* ===== CONFETTI ===== */
+  .conf { position:fixed; pointer-events:none; z-index:999; animation:confFall linear forwards; font-size:1.3rem; }
+  @keyframes confFall { 0%{transform:translateY(-30px) rotate(0deg);opacity:1} 100%{transform:translateY(110vh) rotate(720deg);opacity:0} }
+
+  /* ===== PROGRESS DOTS ===== */
+  .dots { display:flex; gap:.45rem; justify-content:center; margin-bottom:1.4rem; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--pale2); transition:background .3s, transform .3s; }
+  .dot.on { background:var(--pink); transform:scale(1.5); }
+
+  /* ===== TYPEWRITER ===== */
+  #type-text { font-size:1.1rem; color:#666; min-height:6rem; line-height:1.8; }
+  #type-cursor { display:inline-block; width:2px; height:1.1rem; background:var(--pink); animation:blink .7s step-end infinite; vertical-align:middle; margin-left:2px; }
+  @keyframes blink { 50%{opacity:0} }
+
+  /* ===== WURLITZER BADGE ===== */
+  .badge { display:inline-block; background:var(--pale2); color:var(--pinkd); font-size:.78rem; font-weight:800; padding:.25rem .7rem; border-radius:999px; margin:.15rem; }
+</style>
+</head>
+<body>
+
+<div id="petals"></div>
+
+<!-- ========== PAGE 1 : PEMBUKA ========== -->
+<div class="page active" id="page1">
+  <div class="card">
+    <span class="emo">🌸</span>
+    <h1>Hei, Kamu!</h1>
+    <p>Ada sesuatu yang pengen aku sampein hari ini... khusus buat kamu aja 🥺</p>
+    <button class="btn btn-pink" onclick="go(2)">Buka yuk! 💕</button>
+  </div>
+</div>
+
+<!-- ========== PAGE 2 : ALASAN SUKA ========== -->
+<div class="page" id="page2">
+  <div class="dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="card">
+    <span class="emo">🤔</span>
+    <h2>Pilih yang Paling Cocok!</h2>
+    <p style="margin-bottom:.5rem;">Hal apa aja yang bikin kamu spesial?<br><em style="font-size:.9rem;color:#bbb;">(pilih semua yang kamu mau!)</em></p>
+    <div class="reasons-grid">
+      <div class="reason-card" onclick="pick(this)"><span class="ico">😂</span>Lucu banget</div>
+      <div class="reason-card" onclick="pick(this)"><span class="ico">🤗</span>Super caring</div>
+      <div class="reason-card" onclick="pick(this)"><span class="ico">🧠</span>Pinter!</div>
+      <div class="reason-card" onclick="pick(this)"><span class="ico">✨</span>Bisa bikin hari-hariku cerah</div>
+      <div class="reason-card" onclick="pick(this)"><span class="ico">💬</span>Enak diajak ngobrol</div>
+      <div class="reason-card" onclick="pick(this)"><span class="ico">🥰</span>Ngangenin</div>
+    </div>
+    <p id="pick-msg"></p>
+    <button class="btn btn-pink" id="pick-next" style="margin-top:.5rem;opacity:.4;pointer-events:none" onclick="go(3)">Lanjut! →</button>
+  </div>
+</div>
+
+<!-- ========== PAGE 3 : TYPEWRITER MESSAGE ========== -->
+<div class="page" id="page3">
+  <div class="dots"><div class="dot"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="card">
+    <span class="emo" style="font-size:2.8rem">💭</span>
+    <h2>Kamu Tau Nggak...</h2>
+    <p id="type-text"><span id="type-cursor"></span></p>
+    <button class="btn btn-soft" id="type-next" style="display:none" onclick="go(4)">Terus terus! 🤩</button>
+  </div>
+</div>
+
+<!-- ========== PAGE 4 : BINTANG RATING ========== -->
+<div class="page" id="page4">
+  <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot on"></div><div class="dot"></div></div>
+  <div class="card">
+    <span class="emo">⭐</span>
+    <h2>Rate Diri Kamu!</h2>
+    <p>Menurut kamu, seberapa amazing diri kamu?</p>
+    <div class="stars" id="stars">
+      <span class="star" onclick="rate(1)">⭐</span>
+      <span class="star" onclick="rate(2)">⭐</span>
+      <span class="star" onclick="rate(3)">⭐</span>
+      <span class="star" onclick="rate(4)">⭐</span>
+      <span class="star" onclick="rate(5)">⭐</span>
+    </div>
+    <p id="star-msg"></p>
+    <button class="btn btn-purple" id="star-next" style="display:none;margin-top:1rem" onclick="go(5)">Lanjut yuk 💜</button>
+  </div>
+</div>
+
+<!-- ========== PAGE 5 : SURAT KECIL ========== -->
+<div class="page" id="page5">
+  <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot on"></div></div>
+  <div class="card">
+    <h2>Surat Kecil 💌</h2>
+    <div class="note-box">
+      Hei kamu yang lagi baca ini,<br><br>
+      makasih udah jadi kamu — yang selalu bikin hari-hariku lebih berwarna.<br><br>
+      Dari senyum recehmu, suara ketawa, sampai hal-hal kecil yang mungkin kamu sendiri nggak sadar —<br>
+      semuanya bikin aku bersyukur banget.<br><br>
+      Tetap jadi kamu ya, karena versi terbaik dari "kamu" itu udah lebih dari cukup buat aku.<br><br>
+      <strong style="color:var(--pink)">— dari orang yang sering senyum sendiri gara-gara kamu 🥰</strong>
+    </div>
+    <div style="margin-top:1.5rem;" class="btn-row">
+      <button class="btn btn-pink" onclick="finalPage()">Awww 🥺💕</button>
+      <button class="btn btn-yellow" onclick="finalPage()">Gemesss!! 🎉</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== FINAL PAGE ========== -->
+<div class="page" id="final-page">
+  <div class="card" style="background:rgba(255,255,255,.88);backdrop-filter:blur(8px)">
+    <span class="emo" style="animation:emo-bounce .4s ease infinite alternate">🎊</span>
+    <h1 style="font-size:1.85rem">Kamu Emang<br>The Best!! 💕</h1>
+    <p style="font-weight:700;color:var(--pink);font-size:1.05rem">Nggak ada yang lain kayak kamu 🌸</p>
+    <div id="picked-tags" style="margin:.6rem 0 1.2rem;"></div>
+    <div style="font-size:2.2rem;letter-spacing:5px;margin:.5rem 0">💕 🌸 💕 🌸 💕</div>
+    <button class="btn btn-purple" onclick="celebrate()">Rayakan lagi! 🎆</button>
+  </div>
+</div>
+
+<script>
+// ===== PETALS =====
+const emojis = ['🌸','💕','✨','🌷','💗','🎀','💖','⭐'];
+const pBox = document.getElementById('petals');
+for (let i = 0; i < 20; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  p.style.left = Math.random()*100 + 'vw';
+  p.style.fontSize = (.9+Math.random()*1.2) + 'rem';
+  p.style.animationDuration = (9+Math.random()*10) + 's';
+  p.style.animationDelay = (Math.random()*12) + 's';
+  pBox.appendChild(p);
+}
+
+// ===== PAGE NAV =====
+let pickedReasons = [];
+
+function go(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const id = n === 'final' ? 'final-page' : 'page'+n;
+  document.getElementById(id).classList.add('active');
+  if (n === 3) startTypewriter();
+}
+
+// ===== PICK REASONS =====
+function pick(el) {
+  el.classList.toggle('picked');
+  pickedReasons = [...document.querySelectorAll('.reason-card.picked')].map(c => c.querySelector('.ico').textContent + ' ' + c.childNodes[1].textContent.trim());
+  const count = document.querySelectorAll('.reason-card.picked').length;
+  const msgs = ['','Iya, itu kamu banget! 😍','Bener semua!!','Makin banyak makin bener!','Nggak ada habisnya deh 🥺','Hmm masih ada lagi nggak?','Semuanya bener, kamu perfect! 💯'];
+  document.getElementById('pick-msg').textContent = msgs[Math.min(count, msgs.length-1)];
+  const btn = document.getElementById('pick-next');
+  if (count > 0) { btn.style.opacity='1'; btn.style.pointerEvents='auto'; }
+  else { btn.style.opacity='.4'; btn.style.pointerEvents='none'; }
+}
+
+// ===== TYPEWRITER =====
+const typeMsg = 'Tiap hari aku bersyukur bisa kenal kamu... Kamu itu tipe orang yang bikin hidup terasa lebih ringan, lebih seru, dan lebih hangat. Nggak lebay, ini serius! 😄 Makasih ya udah selalu ada. Kamu berarti banget buat aku. 💕';
+let typeIdx = 0, typeTimer;
+
+function startTypewriter() {
+  typeIdx = 0;
+  const el = document.getElementById('type-text');
+  const cursor = '<span id="type-cursor"></span>';
+  el.innerHTML = cursor;
+  clearInterval(typeTimer);
+  typeTimer = setInterval(() => {
+    if (typeIdx < typeMsg.length) {
+      el.innerHTML = typeMsg.slice(0, ++typeIdx) + cursor;
+    } else {
+      clearInterval(typeTimer);
+      el.innerHTML = typeMsg;
+      document.getElementById('type-next').style.display = 'inline-block';
+    }
+  }, 40);
+}
+
+// ===== STAR RATING =====
+const starLabels = ['','Hmm... kenapa rendah? 😅','Udah bagus kok! 😊','Lumayan ya hehe 😄','Wah keren banget!! 🌟','10/10 dari aku!! 💯🎉'];
+function rate(n) {
+  document.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('on', i<n));
+  document.getElementById('star-msg').textContent = starLabels[n];
+  const nextBtn = document.getElementById('star-next');
+  nextBtn.style.display = 'inline-block';
+  if (n === 5) { celebrate(); }
+}
+
+// ===== FINAL PAGE =====
+function finalPage() {
+  go('final');
+  const tagBox = document.getElementById('picked-tags');
+  if (pickedReasons.length) {
+    tagBox.innerHTML = pickedReasons.map(r => `<span class="badge">${r}</span>`).join('');
+  }
+  celebrate();
+}
+
+// ===== CONFETTI =====
+function celebrate() {
+  const icons = ['🎉','💕','🌸','✨','🎊','💝','🌷','🎀','💖','⭐','🥰'];
+  for (let i = 0; i < 35; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'conf';
+      el.textContent = icons[Math.floor(Math.random()*icons.length)];
+      el.style.left = Math.random()*100 + 'vw';
+      el.style.top = '-30px';
+      el.style.animationDuration = (1.2+Math.random()*.8) + 's';
+      el.style.animationDelay = '0s';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 2200);
+    }, i*70);
+  }
+}
+</script>
+</body>
+</html>
